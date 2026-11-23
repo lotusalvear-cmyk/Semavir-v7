@@ -1,0 +1,33 @@
+name: Compilar SEMAVIR
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  construir:
+    strategy:
+      matrix:
+        so: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.so }}
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar PyInstaller
+        run: pip install pyinstaller
+
+      - name: Compilar
+        run: pyinstaller semavir_v7.py --onefile --noconsole
+
+      - name: Subir el ejecutable
+        uses: actions/upload-artifact@v4
+        with:
+          name: semavir-${{ matrix.so }}
+          path: dist/*
+          
